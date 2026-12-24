@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { deleteHistoryItem, fetchHistory } from '../api/history.js';
+import { submitFeedback } from '../api/reviews.js';
 
 const VERDICT_LABELS = {
   verified: 'Verified',
@@ -13,6 +14,7 @@ export default function HistoryView({ token }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [deletingId, setDeletingId] = useState(null);
+  const [feedbackSent, setFeedbackSent] = useState({});
 
   const loadHistory = useCallback(async () => {
     setLoading(true);
@@ -43,6 +45,16 @@ export default function HistoryView({ token }) {
       setError(err.message || 'Could not delete this history entry.');
     } finally {
       setDeletingId(null);
+    }
+  }
+
+  async function handleFeedback(claimId, rating) {
+    setError('');
+    try {
+      await submitFeedback({ token, claimId, rating });
+      setFeedbackSent((prev) => ({ ...prev, [claimId]: rating }));
+    } catch (err) {
+      setError(err.message || 'Could not submit feedback.');
     }
   }
 
@@ -90,6 +102,32 @@ export default function HistoryView({ token }) {
                   ))}
                 </ul>
               ) : null}
+              <div aria-label="Anonymous feedback">
+                {feedbackSent[item.claimId] ? (
+                  <span>Feedback recorded ({feedbackSent[item.claimId]}).</span>
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => handleFeedback(item.claimId, 'helpful')}
+                    >
+                      Helpful
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleFeedback(item.claimId, 'unclear')}
+                    >
+                      Unclear
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleFeedback(item.claimId, 'disputed')}
+                    >
+                      Dispute
+                    </button>
+                  </>
+                )}
+              </div>
               <button
                 type="button"
                 onClick={() => handleDelete(item.submissionId)}

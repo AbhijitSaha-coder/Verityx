@@ -2,6 +2,25 @@
 
 Add the newest entry first. Keep planned work separate from completed work.
 
+## 2026-12-24 — Implemented FR-06 & FR-07 to FR-13 (anonymous feedback & review workflow)
+- **Completed:**
+  - Added PostgreSQL migration `backend/db/migrations/003_review_and_feedback.sql` (`feedback` with no `user_id`, `review_assignments` with `UNIQUE (claim_id)`, and `status_history`).
+  - Added `backend/src/middleware/requireRole.js` (`403` on unauthorized roles).
+  - Implemented `backend/src/modules/feedback/` (`POST /api/claims/:claimId/feedback`, storing zero `user_id`).
+  - Implemented `backend/src/modules/reviews/` (`GET /api/reviews/queue`, `POST /api/reviews/claims/:claimId/assign`, `POST /api/reviews/claims/:claimId/approve`, `GET /api/reviews/assigned`, `PATCH /api/reviews/claims/:claimId/resolve`) wired into `backend/src/app.js` and `backend/src/server.js`.
+  - Verified Step 05 competing-write test: simultaneous assignments return one `201` and one `409 Conflict`.
+  - Blocked definite `verified`/`false` resolutions and index approvals without citations and remarks.
+  - Built `frontend/src/api/reviews.js`, `frontend/src/components/ReviewQueueView.jsx`, `frontend/src/components/ReviewQueueView.test.jsx`, added anonymous feedback buttons to `frontend/src/components/HistoryView.jsx`, and wired role-based views in `frontend/src/App.jsx`.
+- **Evidence:**
+  - `npm --prefix backend run lint` & `format` — passed.
+  - `npm --prefix backend test` — passed (`17/17`: health, `FR-01`, `FR-02`, `FR-04`, `FR-05`, `FR-06`, and `FR-07`–`FR-13` including concurrent `409 Conflict`).
+  - `npm --prefix frontend run lint` & `format` — passed.
+  - `npm --prefix frontend test` — passed (`9/9`, zero warnings).
+  - `npm --prefix frontend run build` — passed (`vite build` in 289 ms).
+- **Still untested:** Live PostgreSQL execution of `001`–`003` migrations, real external LLM/search verification provider, and optional screenshot upload (`FR-03`, "Could have").
+- **Next action:** Start PostgreSQL locally and run migrations `001`–`003` to verify live DB queries end to end, configure initial domains & trusted-source rules, and optionally style the UI / add `FR-03` image attachments.
+- **Related decisions:** `D01`–`D08`
+
 ## 2026-12-24 — Implemented FR-02 & FR-05 (claim submission, cache lookup, idempotency, cited verdicts)
 - **Completed:**
   - Implemented `backend/src/modules/claims/` (`claimText.js`, `verifier.js`, `claims.repository.js`, `claims.service.js`, `claims.routes.js`, `claims.test.js`) wired into `backend/src/app.js` and `backend/src/server.js`.

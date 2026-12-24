@@ -3,6 +3,7 @@ import { fetchCurrentUser, logoutUser } from './api/auth.js';
 import AuthForm from './components/AuthForm.jsx';
 import ClaimSubmitForm from './components/ClaimSubmitForm.jsx';
 import HistoryView from './components/HistoryView.jsx';
+import ReviewQueueView from './components/ReviewQueueView.jsx';
 
 const API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL || 'http://localhost:4000';
@@ -75,6 +76,9 @@ export default function App() {
     setUser(null);
   }
 
+  const isReviewer =
+    user?.role === 'reviewer_lead' || user?.role === 'fact_checker';
+
   return (
     <main>
       <h1>Verityx</h1>
@@ -90,11 +94,17 @@ export default function App() {
               Sign out
             </button>
           </section>
-          <ClaimSubmitForm
-            token={token}
-            onClaimSubmitted={() => setHistoryRefreshKey((k) => k + 1)}
-          />
-          <HistoryView key={historyRefreshKey} token={token} />
+          {isReviewer ? (
+            <ReviewQueueView token={token} role={user.role} />
+          ) : (
+            <>
+              <ClaimSubmitForm
+                token={token}
+                onClaimSubmitted={() => setHistoryRefreshKey((k) => k + 1)}
+              />
+              <HistoryView key={historyRefreshKey} token={token} />
+            </>
+          )}
         </>
       ) : (
         <AuthForm onAuthenticated={handleAuthenticated} />
