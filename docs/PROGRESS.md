@@ -2,6 +2,23 @@
 
 Add the newest entry first. Keep planned work separate from completed work.
 
+## 2026-12-24 — Implemented FR-02 & FR-05 (claim submission, cache lookup, idempotency, cited verdicts)
+- **Completed:**
+  - Implemented `backend/src/modules/claims/` (`claimText.js`, `verifier.js`, `claims.repository.js`, `claims.service.js`, `claims.routes.js`, `claims.test.js`) wired into `backend/src/app.js` and `backend/src/server.js`.
+  - Enforced already-checked claim index lookup before external verification (`D03`), `requestId` idempotency preventing duplicate submissions (`UNIQUE (user_id, request_id)`), outbound identity stripping passing only `normalizedText` (`D01`, `D05`), and downgrading uncited definite verdicts to `uncertain` (`D02`).
+  - Default `verifier.js` safely returns `uncertain` when no live LLM/search provider is configured (`NFR-07`).
+  - Added `GET /api/claims/:claimId` status tracking (`FR-05`).
+  - Built `frontend/src/api/claims.js`, `frontend/src/components/ClaimSubmitForm.jsx`, `frontend/src/components/ClaimSubmitForm.test.jsx`, and wired claim submission to refresh `HistoryView` inside `frontend/src/App.jsx`.
+- **Evidence:**
+  - `npm --prefix backend run lint` & `format` — passed.
+  - `npm --prefix backend test` — passed (`14/14`: health, `FR-01`, `FR-02`, `FR-04`, `FR-05`).
+  - `npm --prefix frontend run lint` & `format` — passed.
+  - `npm --prefix frontend test` — passed (`7/7`, zero warnings).
+  - `npm --prefix frontend run build` — passed (`vite build` in 278 ms).
+- **Still untested:** Live PostgreSQL execution and real external LLM/search verification provider (not yet configured).
+- **Next action:** Implement `FR-06` (anonymous verdict feedback/disputes) and the anonymized review workflow (`FR-07`–`FR-13`: Reviewer Lead queue, `409 Conflict` assignment, Fact-Checker status updates with `StatusHistory` transactions and required citations).
+- **Related decisions:** `D01`, `D02`, `D03`, `D05`, `D07`, `D08`
+
 ## 2026-12-24 — Implemented FR-04 (private verification history & hard-delete)
 - **Completed:**
   - Added PostgreSQL migration `backend/db/migrations/002_claims_and_history.sql` (`claims` with no `user_id`, `citations`, and `user_submissions` with `UNIQUE (user_id, request_id)`).

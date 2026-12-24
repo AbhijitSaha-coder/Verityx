@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { fetchCurrentUser, logoutUser } from './api/auth.js';
 import AuthForm from './components/AuthForm.jsx';
+import ClaimSubmitForm from './components/ClaimSubmitForm.jsx';
 import HistoryView from './components/HistoryView.jsx';
 
 const API_BASE_URL =
@@ -13,6 +14,7 @@ export default function App() {
     window.sessionStorage.getItem(TOKEN_STORAGE_KEY)
   );
   const [user, setUser] = useState(null);
+  const [historyRefreshKey, setHistoryRefreshKey] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -88,7 +90,11 @@ export default function App() {
               Sign out
             </button>
           </section>
-          <HistoryView token={token} />
+          <ClaimSubmitForm
+            token={token}
+            onClaimSubmitted={() => setHistoryRefreshKey((k) => k + 1)}
+          />
+          <HistoryView key={historyRefreshKey} token={token} />
         </>
       ) : (
         <AuthForm onAuthenticated={handleAuthenticated} />
