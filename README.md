@@ -20,9 +20,34 @@ Verityx helps people verify claims quickly with transparent verdicts (`Verified`
 
 ## Project status
 
-Documentation phase complete. No application code, dependencies, or infrastructure have been created yet. See [Progress log](docs/PROGRESS.md) for open decisions and next steps before implementation begins.
+Project foundation setup is complete (no business features, auth, or application database tables yet). The repo contains a minimal **PERN-style** starter (`PostgreSQL` deferred until schema work, `Express`, `React + Vite`, `Node.js`) with a working `/api/health` endpoint, linting, formatting, and smoke tests. See [Progress log](docs/PROGRESS.md) for verified results and next steps.
 
-Installation and run commands will be added here once implementation begins.
+### Verified local setup commands
+
+Requires Node.js (verified on `v24.19.0`) and npm (verified on `12.1.0`). PostgreSQL 17 CLI is available locally for the upcoming database milestone.
+
+```sh
+# Install dependencies
+npm --prefix backend install
+npm --prefix frontend install
+
+# Optional local env files (never commit .env)
+cp backend/.env.example backend/.env
+cp frontend/.env.example frontend/.env
+
+# Backend checks & dev server (http://localhost:4000/api/health)
+npm --prefix backend run lint
+npm --prefix backend run format:check
+npm --prefix backend test
+npm --prefix backend run dev
+
+# Frontend checks, build & dev server (http://localhost:5173)
+npm --prefix frontend run lint
+npm --prefix frontend run format:check
+npm --prefix frontend test
+npm --prefix frontend run build
+npm --prefix frontend run dev
+```
 
 ### Key assumption still to verify
 - Everyday users will take the extra step to submit a viral claim (or copy a link) into Verityx when the verdict is fast and shows clear `Verified`, `Uncertain`, or `False` reasoning with citations. Validate this with 5–10 real readers using the v1 demo script in [Roadmap](docs/ROADMAP.md).
