@@ -2,8 +2,9 @@ import cors from 'cors';
 import express from 'express';
 import { env } from './config/env.js';
 import { createAuthRouter } from './modules/auth/auth.routes.js';
+import { createHistoryRouter } from './modules/history/history.routes.js';
 
-export function createApp({ authService = null } = {}) {
+export function createApp({ authService = null, historyRepo = null } = {}) {
   const app = express();
 
   app.use(cors({ origin: env.clientOrigin }));
@@ -15,6 +16,10 @@ export function createApp({ authService = null } = {}) {
 
   if (authService) {
     app.use('/api/auth', createAuthRouter(authService));
+  }
+
+  if (authService && historyRepo) {
+    app.use('/api/history', createHistoryRouter({ authService, historyRepo }));
   }
 
   app.use((err, _req, res, _next) => {

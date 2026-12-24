@@ -2,6 +2,22 @@
 
 Add the newest entry first. Keep planned work separate from completed work.
 
+## 2026-12-24 — Implemented FR-04 (private verification history & hard-delete)
+- **Completed:**
+  - Added PostgreSQL migration `backend/db/migrations/002_claims_and_history.sql` (`claims` with no `user_id`, `citations`, and `user_submissions` with `UNIQUE (user_id, request_id)`).
+  - Implemented `backend/src/modules/history/` (`history.repository.js`, `history.routes.js`, `history.test.js`) wired into `backend/src/app.js` and `backend/src/server.js`.
+  - Enforced `404` on missing or cross-user delete (preventing ID metadata leakage per `NFR-03`), `400` on invalid UUID, and immediate hard-delete of `user_submissions` while preserving anonymized `claims`.
+  - Built `frontend/src/api/history.js`, `frontend/src/components/HistoryView.jsx`, `frontend/src/components/HistoryView.test.jsx`, and wired `HistoryView` into `frontend/src/App.jsx`.
+- **Evidence:**
+  - `npm --prefix backend run lint` & `format` — passed.
+  - `npm --prefix backend test` — passed (`10/10`: health, `FR-01`, and `FR-04` including `401`, ownership filtering, hard-delete preserving claim, cross-user `404`, and malformed UUID `400`).
+  - `npm --prefix frontend run lint` & `format` — passed.
+  - `npm --prefix frontend test` — passed (`5/5`, zero warnings).
+  - `npm --prefix frontend run build` — passed (`vite build` in 291 ms).
+- **Still untested:** Live PostgreSQL execution of `001_init_auth.sql` and `002_claims_and_history.sql` (local PostgreSQL server not yet started).
+- **Next action:** Implement `FR-02` (claim submission with already-checked index lookup, `request_id` idempotency, and outbound identity stripping) and `FR-05` (status & cited verdicts).
+- **Related decisions:** `D01`, `D03`, `D05`, `D07`, `D08`
+
 ## 2026-12-24 — Implemented FR-01 (minimal privacy-first auth & initial schema)
 - **Completed:**
   - Installed `pg` in `backend/` (0 vulnerabilities) and added `DATABASE_URL` / `SESSION_TTL_HOURS` to `backend/.env.example`.

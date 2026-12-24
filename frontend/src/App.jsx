@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { fetchCurrentUser, logoutUser } from './api/auth.js';
 import AuthForm from './components/AuthForm.jsx';
+import HistoryView from './components/HistoryView.jsx';
 
 const API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL || 'http://localhost:4000';
@@ -78,14 +79,17 @@ export default function App() {
       <p>Backend status: {status}</p>
 
       {user ? (
-        <section>
-          <p>
-            Signed in as <strong>{user.username}</strong> ({user.role}).
-          </p>
-          <button type="button" onClick={handleLogout}>
-            Sign out
-          </button>
-        </section>
+        <>
+          <section>
+            <p>
+              Signed in as <strong>{user.username}</strong> ({user.role}).
+            </p>
+            <button type="button" onClick={handleLogout}>
+              Sign out
+            </button>
+          </section>
+          <HistoryView token={token} />
+        </>
       ) : (
         <AuthForm onAuthenticated={handleAuthenticated} />
       )}
