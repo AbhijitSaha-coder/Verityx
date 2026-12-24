@@ -2,6 +2,25 @@
 
 Add the newest entry first. Keep planned work separate from completed work.
 
+## 2026-12-24 — Running live locally against PostgreSQL 17 (Option 1 E2E verified)
+- **Completed:**
+  - Created local PostgreSQL database `verityx` and applied migrations `001_init_auth.sql`, `002_claims_and_history.sql`, and `003_review_and_feedback.sql` (all 9 tables created cleanly).
+  - Added `backend/src/db/seed.js` (`npm --prefix backend run seed`) seeding `health` and `news` domains plus demo reviewer accounts (`lead_demo` / `checker_demo`).
+  - Upgraded `backend/src/modules/claims/verifier.js` with a curated local reference verifier (keeping strict identity stripping) that returns authoritative citations for known test claims and safely routes unknown/inconclusive claims to `uncertain` for human review.
+  - Updated `backend/src/modules/reviews/reviews.repository.js` so unclassified claims (`domain_id IS NULL`) also appear in the Reviewer Lead queue.
+  - Configured local `.env` files (ignored by Git) and started backend (`http://localhost:4000`) and frontend (`http://localhost:5173`) dev servers.
+- **Evidence:**
+  - `npm --prefix backend test` (`17/17`), `npm --prefix frontend test` (`10/10`), `npm --prefix frontend run build` — passed.
+  - Live PostgreSQL E2E check passed:
+    - `GET /api/health` → `{ status: 'ok' }`
+    - Registered `e2e_reader` (`end_user`)
+    - Submitted known claim (`garlic soup ... indigestion`) → `false` with `1` NHS citation
+    - Submitted inconclusive claim (`purple tea`) → `uncertain`
+    - Signed in as `lead_demo` (`reviewer_lead`) → confirmed inconclusive claim appeared in `/api/reviews/queue?status=uncertain` with `leaks userId: false`, `leaks username: false`
+- **Still untested:** Real external LLM/search API provider (currently using curated local reference rules until deployment), binary object storage upload for `FR-03`.
+- **Next action:** Test interactively in the browser at `http://localhost:5173`, then swap `verifier.js` to an external provider with API key when moving toward deployment.
+- **Related decisions:** `D01`–`D08`
+
 ## 2026-12-24 — Added responsive UI styles (NFR-04) and FR-03 image attachment validation
 - **Completed:**
   - Added `frontend/src/styles.css` (responsive mobile + desktop layout, keyboard focus outlines, non-colour-only alert/verdict labels, clean card spacing) and imported it in `frontend/src/main.jsx`.

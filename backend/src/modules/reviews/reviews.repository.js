@@ -23,7 +23,7 @@ export function createReviewsRepository(pool) {
            ra.status AS assignment_status
          FROM claims c
          LEFT JOIN review_assignments ra ON ra.claim_id = c.claim_id
-         WHERE ($1::uuid IS NULL OR c.domain_id = $1)
+         WHERE ($1::uuid IS NULL OR c.domain_id = $1 OR c.domain_id IS NULL)
            ${statusClause}
          ORDER BY c.created_at ASC`,
         params

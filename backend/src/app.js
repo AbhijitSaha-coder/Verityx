@@ -46,6 +46,17 @@ export function createApp({
     );
   }
 
+  if (authService && feedbackRepo) {
+    app.use('/api/claims', createFeedbackRouter({ authService, feedbackRepo }));
+  }
+
+  if (authService && reviewsService) {
+    app.use(
+      '/api/reviews',
+      createReviewsRouter({ authService, reviewsService })
+    );
+  }
+
   app.use((err, _req, res, _next) => {
     console.error('Unhandled server error:', err?.message || err);
     res.status(500).json({ error: 'Internal server error.' });
