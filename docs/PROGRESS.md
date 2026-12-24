@@ -2,6 +2,19 @@
 
 Add the newest entry first. Keep planned work separate from completed work.
 
+## 2026-12-24 — Added responsive UI styles (NFR-04) and FR-03 image attachment validation
+- **Completed:**
+  - Added `frontend/src/styles.css` (responsive mobile + desktop layout, keyboard focus outlines, non-colour-only alert/verdict labels, clean card spacing) and imported it in `frontend/src/main.jsx`.
+  - Added optional image attachment validation (`FR-03`) in `frontend/src/components/ClaimSubmitForm.jsx` and `frontend/src/api/claims.js` (allows PNG/JPEG/WebP up to 5 MB; rejects invalid types/sizes with a clear error while preserving claim text per `NFR-07`).
+  - Added `FR-03` test in `frontend/src/components/ClaimSubmitForm.test.jsx`.
+- **Evidence:**
+  - `npm --prefix frontend run lint` & `format` — passed.
+  - `npm --prefix frontend test` — passed (`10/10`, zero warnings).
+  - `npm --prefix frontend run build` — passed (`vite build` in 282 ms, includes CSS bundle).
+- **Still untested:** Binary file upload to private object storage (only client-side validation + `attachmentRef` metadata sent right now), live PostgreSQL execution of `001`–`003` migrations, and real external LLM/search verification provider.
+- **Next action:** Start PostgreSQL locally and apply migrations `001`–`003` for a live end-to-end run, and decide on the external verification provider / object storage when ready.
+- **Related decisions:** `D01`–`D08`
+
 ## 2026-12-24 — Implemented FR-06 & FR-07 to FR-13 (anonymous feedback & review workflow)
 - **Completed:**
   - Added PostgreSQL migration `backend/db/migrations/003_review_and_feedback.sql` (`feedback` with no `user_id`, `review_assignments` with `UNIQUE (claim_id)`, and `status_history`).

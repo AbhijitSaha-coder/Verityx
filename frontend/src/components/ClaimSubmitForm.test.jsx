@@ -85,4 +85,26 @@ describe('ClaimSubmitForm (FR-02 / FR-05)', () => {
     });
     expect(input.value).toBe('Keep my draft text');
   });
+
+  it('rejects unsupported image attachment while preserving claim text (FR-03)', () => {
+    render(<ClaimSubmitForm token="test-token" />);
+
+    const textInput = screen.getByLabelText('Claim or link');
+    fireEvent.change(textInput, { target: { value: 'My claim draft' } });
+
+    const fileInput = screen.getByLabelText(
+      'Optional evidence image (PNG, JPEG, or WebP, max 5 MB)'
+    );
+    const badFile = new File(['hello'], 'notes.pdf', {
+      type: 'application/pdf',
+    });
+    fireEvent.change(fileInput, { target: { files: [badFile] } });
+
+    expect(
+      screen.getByText(
+        'Error: Unsupported file type. Upload a PNG, JPEG, or WebP image.'
+      )
+    ).toBeTruthy();
+    expect(textInput.value).toBe('My claim draft');
+  });
 });

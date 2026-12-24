@@ -8,6 +8,9 @@ const VERDICT_LABELS = {
   pending: 'Pending',
 };
 
+const ALLOWED_IMAGE_TYPES = new Set(['image/png', 'image/jpeg', 'image/webp']);
+const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+
 function createRequestId() {
   if (typeof crypto !== 'undefined' && crypto.randomUUID) {
     return crypto.randomUUID();
@@ -17,11 +20,38 @@ function createRequestId() {
 
 export default function ClaimSubmitForm({ token, onClaimSubmitted }) {
   const [claimText, setClaimText] = useState('');
+  const [attachmentFile, setAttachmentFile] = useState(null);
+  const [attachmentError, setAttachmentError] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [fieldError, setFieldError] = useState('');
   const [result, setResult] = useState(null);
   const requestIdRef = useRef(createRequestId());
+
+  function handleFileChange(event) {
+    setAttachmentError('');
+    const file = event.target.files?.[0] || null;
+    if (!file) {
+      setAttachmentFile(null);
+      return;
+    }
+
+    if (!ALLOWED_IMAGE_TYPES.has(file.type)) {
+      setAttachmentFile(null);
+      setAttachmentError(
+        'Unsupported file type. Upload a PNG, JPEG, or WebP image.'
+      );
+      return;
+    }
+
+    if (file.size > MAX_IMAGE_BYTES) {
+      setAttachmentFile(null);
+      setAttachmentError('Image must be 5 MB or smaller.');
+      return;
+    }
+
+    setAttachmentFile(file);
+  }
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -34,9 +64,12 @@ export default function ClaimSubmitForm({ token, onClaimSubmitted }) {
         token,
         claimText,
         requestId: requestIdRef.current,
+        attachmentRef: attachmentFile ? attachmentFile.name : undefined,
       });
       setResult(data);
       setClaimText('');
+      setAttachmentFile(null);
+      setAttachmentError('');
       requestIdRef.current = createRequestId();
       if (onClaimSubmitted) {
         onClaimSubmitted(data);
@@ -71,6 +104,24 @@ export default function ClaimSubmitForm({ token, onClaimSubmitted }) {
             placeholder="Paste a claim, headline, or link to check..."
           />
           {fieldError ? <p role="alert">Error: {fieldError}</p> : null}
+        </div>
+
+        <div>
+          <label htmlFor="claim-attachment">
+            Optional evidence image (PNG, JPEG, or WebP, max 5 MB)
+          </label>
+          <input
+            id="claim-attachment"
+            name="attachment"
+            type="file"
+            accept="image/png,image/jpeg,image/webp"
+            onChange={handleFileChange}
+            disabled={submitting}
+          />
+          {attachmentError ? (
+            <p role="alert">Error: {attachmentError}</p>
+          ) : null}
+          {attachmentFile ? <p>Attached: {attachmentFile.name}</p> : null}
         </div>
 
         {error && !fieldError ? <p role="alert">Error: {error}</p> : null}
