@@ -2,6 +2,23 @@
 
 Add the newest entry first. Keep planned work separate from completed work.
 
+## 2026-12-24 — Added hybrid live retrieval (Wikipedia + PubMed) + optional Gemini synthesis
+- **Completed:**
+  - Upgraded `backend/src/modules/claims/verifier.js` to `createHybridVerifier`:
+    - Strips user identity (`normalizedText` only) before any outbound request (`D01`, `D05`).
+    - Retrieves live public citations from **Wikipedia Search API** and (for health-related claims) **PubMed E-utilities** with zero API keys required.
+    - When `GEMINI_API_KEY` is configured in `backend/.env`, synthesizes a grounded `verified` / `uncertain` / `false` verdict strictly from retrieved citations (downgrading ungrounded outputs to `uncertain`).
+    - Without `GEMINI_API_KEY`, still returns real clickable citations and safely marks `uncertain` for human review.
+  - Added `GEMINI_API_KEY` / `GEMINI_MODEL` placeholders to `backend/.env.example` and `backend/src/config/env.js`.
+  - Added `backend/src/modules/claims/verifier.test.js` covering retrieval-only, grounded Gemini synthesis, and ungrounded downgrade.
+- **Evidence:**
+  - `npm --prefix backend run format` & `lint` — passed.
+  - `npm --prefix backend test` — passed (`20/20`).
+  - Live lookup for `"vitamin C cold cure"` returned `5` real citations (2 PubMed peer-reviewed papers + 3 Wikipedia articles) with zero API keys.
+- **Still untested:** Live Gemini API synthesis (requires user setting `GEMINI_API_KEY` in local `backend/.env`).
+- **Next action:** Add `GEMINI_API_KEY` to `backend/.env` when ready for automated verdict synthesis alongside the live citations.
+- **Related decisions:** `D01`, `D02`, `D05`
+
 ## 2026-12-24 — Running live locally against PostgreSQL 17 (Option 1 E2E verified)
 - **Completed:**
   - Created local PostgreSQL database `verityx` and applied migrations `001_init_auth.sql`, `002_claims_and_history.sql`, and `003_review_and_feedback.sql` (all 9 tables created cleanly).
