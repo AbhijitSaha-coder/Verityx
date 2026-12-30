@@ -58,23 +58,44 @@ export function createClaimsService({
         };
       }
 
-      // 2. Check already-verified claim index before calling external verifier (D03)
+      // 2. Check already-verified claim index before calling external verifier (D03, D08)
       const claimHash = hashClaimText(normalizedText);
-      const existingClaim = await claimsRepo.findClaimByHash(claimHash);
-      if (existingClaim) {
+      const exactClaim = await claimsRepo.findClaimByHash(claimHash);
+      if (exactClaim) {
         const submission = await claimsRepo.createSubmissionForExistingClaim({
           userId,
-          claimId: existingClaim.claimId,
+          claimId: exactClaim.claimId,
           requestId: stableRequestId,
           attachmentRef: attachmentRef || null,
         });
         return {
           ...submission,
-          claim: existingClaim,
+          claim: exactClaim,
           requestId: stableRequestId,
           cacheHit: true,
+          matchType: 'exact',
           duplicateRequest: false,
         };
+      }
+
+      if (typeof claimsRepo.findSimilarClaim === 'function') {
+        const similarClaim = await claimsRepo.findSimilarClaim(normalizedText);
+        if (similarClaim) {
+          const submission = await claimsRepo.createSubmissionForExistingClaim({
+            userId,
+            claimId: similarClaim.claimId,
+            requestId: stableRequestId,
+            attachmentRef: attachmentRef || null,
+          });
+          return {
+            ...submission,
+            claim: similarClaim,
+            requestId: stableRequestId,
+            cacheHit: true,
+            matchType: 'full_text',
+            duplicateRequest: false,
+          };
+        }
       }
 
       // 3. Cache miss: strip ALL user identity & metadata before calling verifier (D01, D05)

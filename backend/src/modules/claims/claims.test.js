@@ -69,6 +69,28 @@ function createInMemoryEnv(verifier) {
     async findClaimByHash(claimHash) {
       return claimsByHash.get(claimHash) || null;
     },
+    async findSimilarClaim(normalizedText) {
+      const targetWords = new Set(
+        normalizedText
+          .toLowerCase()
+          .replace(/[^a-z0-9\s]/g, '')
+          .split(/\s+/)
+          .filter((w) => w.length > 3)
+      );
+      if (targetWords.size === 0) return null;
+      for (const claim of claims.values()) {
+        const claimWords = new Set(
+          claim.claimText
+            .toLowerCase()
+            .replace(/[^a-z0-9\s]/g, '')
+            .split(/\s+/)
+            .filter((w) => w.length > 3)
+        );
+        const allMatch = [...targetWords].every((w) => claimWords.has(w));
+        if (allMatch) return claim;
+      }
+      return null;
+    },
     async findClaimById(claimId) {
       return claims.get(claimId) || null;
     },
@@ -278,4 +300,42 @@ test('FR-02 rejects empty claim and verifier errors without fabricating verdict'
     .send({ claimText: 'Claim when verifier times out' });
   assert.equal(failed.status, 503);
   assert.equal(claims.size, 0);
+});
+
+test('FR-02 full-text fallback matches rephrased claim without calling verifier again (D08)', async () => {
+  let calls = 0;
+  const verifier = {
+    async verifyClaim() {
+      calls += 1;
+      return {
+        verdict: 'false',
+        summary: 'No clinical evidence.',
+        citations: [{ url: 'https://example.org/nhs', title: 'NHS Guidance' }],
+      };
+    },
+  };
+
+  const { app } = createInMemoryEnv(verifier);
+  const alice = await request(app)
+    .post('/api/auth/register')
+    .send({ username: 'alice_ft', password: 'strongpassword123' });
+
+  const first = await request(app)
+    .post('/api/claims/verify')
+    .set('Authorization', `Bearer ${alice.body.token}`)
+    .send({ claimText: 'Garlic soup cures indigestion quickly' });
+
+  assert.equal(first.status, 201);
+  assert.equal(first.body.cacheHit, false);
+
+  const rephrased = await request(app)
+    .post('/api/claims/verify')
+    .set('Authorization', `Bearer ${alice.body.token}`)
+    .send({ claimText: 'Indigestion garlic soup cures?' });
+
+  assert.equal(rephrased.status, 200);
+  assert.equal(rephrased.body.cacheHit, true);
+  assert.equal(rephrased.body.matchType, 'full_text');
+  assert.equal(rephrased.body.claim.claimId, first.body.claim.claimId);
+  assert.equal(calls, 1);
 });

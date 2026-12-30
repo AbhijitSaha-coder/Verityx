@@ -2,6 +2,25 @@
 
 Add the newest entry first. Keep planned work separate from completed work.
 
+## 2026-12-30 — Implemented PostgreSQL full-text search claim matching (D08)
+- **Completed:**
+  - Added migration `backend/db/migrations/004_claims_full_text_search.sql` with a stored `search_vector` (`to_tsvector('english', normalized_text)`) and `GIN` index on `claims`.
+  - Added `findSimilarClaim(normalizedText)` in `backend/src/modules/claims/claims.repository.js` using `plainto_tsquery('english', $1)` + `ts_rank(...) >= 0.05` (preferring indexed claims first).
+  - Updated `backend/src/modules/claims/claims.service.js` to check exact `claim_hash` first (`matchType: 'exact'`), then full-text fallback (`matchType: 'full_text'`), before making any external verifier call.
+  - Updated `frontend/src/components/ClaimSubmitForm.jsx` to show when a similar already-checked claim matched.
+  - Added full-text fallback test in `backend/src/modules/claims/claims.test.js`.
+- **Evidence:**
+  - Applied `004_claims_full_text_search.sql` to local PostgreSQL `verityx` (`ALTER TABLE`, `CREATE INDEX`).
+  - Live SQL verification: `'indigestion garlic soup curing'` matched `'Viral garlic soup cures indigestion overnight'` (`verdict: false`, `rank: 0.4636`).
+  - `npm --prefix backend run format` & `lint` — passed.
+  - `npm --prefix backend test` — passed (`21/21`).
+  - `npm --prefix frontend run format` & `lint` — passed.
+  - `npm --prefix frontend test` — passed (`10/10`).
+  - `npm --prefix frontend run build` — passed (`vite build` in 283 ms).
+- **Still untested:** Heavy paraphrasing with synonyms (if miss rates stay high later, evaluate embeddings/`pgvector` per `D08`).
+- **Next action:** Add Assign & Resolve forms to `ReviewQueueView.jsx` (`FR-08`, `FR-12`, `FR-13`) and configure `GEMINI_API_KEY` locally.
+- **Related decisions:** `D03`, `D07`, `D08`
+
 ## 2026-12-24 — Added hybrid live retrieval (Wikipedia + PubMed) + optional Gemini synthesis
 - **Completed:**
   - Upgraded `backend/src/modules/claims/verifier.js` to `createHybridVerifier`:

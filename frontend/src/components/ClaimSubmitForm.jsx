@@ -138,7 +138,11 @@ export default function ClaimSubmitForm({ token, onClaimSubmitted }) {
             {VERDICT_LABELS[result.claim.verdict] || result.claim.verdict}
           </h3>
           {result.cacheHit ? (
-            <p>Matched an already-checked claim (no new external check).</p>
+            <p>
+              {result.matchType === 'full_text'
+                ? 'Matched a similar already-checked claim (no new external check).'
+                : 'Matched an already-checked claim (no new external check).'}
+            </p>
           ) : null}
           <p>{result.claim.claimText}</p>
           {result.claim.summary ? <p>{result.claim.summary}</p> : null}

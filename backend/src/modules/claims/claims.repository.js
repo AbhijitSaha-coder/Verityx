@@ -70,6 +70,22 @@ export function createClaimsRepository(pool) {
       return mapClaim(rows[0], citations);
     },
 
+    async findSimilarClaim(normalizedText) {
+      const { rows } = await pool.query(
+        `SELECT claim_id, normalized_text, verdict, summary, indexed, created_at, updated_at,
+                ts_rank(search_vector, plainto_tsquery('english', $1)) AS rank
+         FROM claims
+         WHERE search_vector @@ plainto_tsquery('english', $1)
+           AND ts_rank(search_vector, plainto_tsquery('english', $1)) >= 0.05
+         ORDER BY indexed DESC, rank DESC, updated_at DESC
+         LIMIT 1`,
+        [normalizedText]
+      );
+      if (!rows[0]) return null;
+      const citations = await loadCitations(pool, rows[0].claim_id);
+      return mapClaim(rows[0], citations);
+    },
+
     async findClaimById(claimId) {
       const { rows } = await pool.query(
         `SELECT claim_id, normalized_text, verdict, summary, indexed, created_at, updated_at
