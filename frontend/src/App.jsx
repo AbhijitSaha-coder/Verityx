@@ -107,7 +107,7 @@ export default function App() {
           </div>
           <div className="vx-brand-text">
             <h1>Verityx</h1>
-            <span className="vx-tag">Privacy-First</span>
+            <span className="vx-tag">Verification Desk · Privacy-First</span>
           </div>
         </div>
 

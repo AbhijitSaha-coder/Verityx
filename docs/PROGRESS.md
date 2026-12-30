@@ -2,6 +2,19 @@
 
 Add the newest entry first. Keep planned work separate from completed work.
 
+## 2026-12-30 — Redesigned UI into editorial Verification Desk aesthetic
+- **Completed:**
+  - Replaced generic dark SaaS/glass gradients with an authentic investigative-journalism broadsheet palette (warm archival newsprint `#f4f1ea`, ink `#171717`, forest `#1e3a2f`, crisp `1px` rules, zero neon/blur).
+  - Updated typography to **Newsreader** (editorial serif headings & claim quotes), **IBM Plex Sans** (body), and **IBM Plex Mono** (stamps, metadata, labels).
+  - Styled broadsheet double-rule masthead in `frontend/src/App.jsx`, ledger-style stats strip, sharp editorial stamp verdict badges (`Verified`, `Uncertain`, `False`, `Pending`), and footnote-style citation rows in `frontend/src/styles.css`.
+- **Evidence:**
+  - `npm --prefix frontend run format` & `lint` — passed.
+  - `npm --prefix frontend test` — passed (`10/10`).
+  - `npm --prefix frontend run build` — passed (`vite build` in 293 ms, CSS bundle 13.07 kB).
+- **Still untested:** Visual check of the new editorial theme in mobile and desktop browser viewports.
+- **Next action:** Review live at `http://localhost:5173`.
+- **Related decisions:** `D01`, `D02`, `D06`
+
 ## 2026-12-30 — Polished UI/UX v2 (2-column workspace, pipeline indicator, stats & source tiers)
 - **Completed:**
   - Added Plus Jakarta Sans + JetBrains Mono typography and architectural dot-grid background in `frontend/index.html` and `frontend/src/styles.css`.
