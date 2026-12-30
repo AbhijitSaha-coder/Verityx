@@ -8,16 +8,27 @@ import ReviewQueueView from './components/ReviewQueueView.jsx';
 const API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL || 'http://localhost:4000';
 const TOKEN_STORAGE_KEY = 'verityx_session_token';
+const THEME_STORAGE_KEY = 'verityx_theme';
+
+function getInitialTheme() {
+  const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
+  if (saved === 'light' || saved === 'dark') {
+    return saved;
+  }
+  return window.matchMedia?.('(prefers-color-scheme: dark)').matches
+    ? 'dark'
+    : 'light';
+}
 
 function ShieldIcon() {
   return (
     <svg
-      width="21"
-      height="21"
+      width="20"
+      height="20"
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth="2.2"
+      strokeWidth="2"
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
@@ -35,6 +46,13 @@ export default function App() {
   );
   const [user, setUser] = useState(null);
   const [historyRefreshKey, setHistoryRefreshKey] = useState(0);
+  const [reviewerTab, setReviewerTab] = useState('queue');
+  const [theme, setTheme] = useState(getInitialTheme);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+  }, [theme]);
 
   useEffect(() => {
     let active = true;
@@ -86,6 +104,7 @@ export default function App() {
     window.sessionStorage.setItem(TOKEN_STORAGE_KEY, nextToken);
     setToken(nextToken);
     setUser(nextUser);
+    setReviewerTab('queue');
   }
 
   async function handleLogout() {
@@ -117,6 +136,17 @@ export default function App() {
             <span>Backend status: {status}</span>
           </p>
 
+          <button
+            type="button"
+            className="vx-btn-ghost"
+            onClick={() =>
+              setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))
+            }
+            aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+          >
+            {theme === 'dark' ? 'Light mode' : 'Dark mode'}
+          </button>
+
           {user ? (
             <div className="vx-user-bar">
               <p>
@@ -136,7 +166,35 @@ export default function App() {
 
       {user ? (
         isReviewer ? (
-          <ReviewQueueView token={token} role={user.role} />
+          <>
+            <nav className="vx-view-switch" aria-label="Reviewer workspace">
+              <button
+                type="button"
+                aria-pressed={reviewerTab === 'queue'}
+                onClick={() => setReviewerTab('queue')}
+              >
+                Review queue
+              </button>
+              <button
+                type="button"
+                aria-pressed={reviewerTab === 'check'}
+                onClick={() => setReviewerTab('check')}
+              >
+                Check a claim
+              </button>
+            </nav>
+            {reviewerTab === 'check' ? (
+              <div className="vx-workspace">
+                <ClaimSubmitForm
+                  token={token}
+                  onClaimSubmitted={() => setHistoryRefreshKey((k) => k + 1)}
+                />
+                <HistoryView key={historyRefreshKey} token={token} />
+              </div>
+            ) : (
+              <ReviewQueueView token={token} role={user.role} />
+            )}
+          </>
         ) : (
           <div className="vx-workspace">
             <ClaimSubmitForm

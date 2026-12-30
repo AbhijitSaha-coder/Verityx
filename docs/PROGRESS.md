@@ -2,6 +2,21 @@
 
 Add the newest entry first. Keep planned work separate from completed work.
 
+## 2026-12-30 — Added editorial Light/Dark mode toggle and reviewer claim-check tab
+- **Completed:**
+  - Added a persistent **Light / Dark mode toggle** in the `Verityx` masthead (`localStorage` key `verityx_theme`, respects `prefers-color-scheme` on first load).
+  - Added warm archival charcoal `[data-theme='dark']` palette in `frontend/src/styles.css` preserving the broadsheet Verification Desk aesthetic (no neon/blur).
+  - Fixed reviewer UX gap in `frontend/src/App.jsx` by adding `Review queue` | `Check a claim` tabs for `reviewer_lead` and `fact_checker` accounts so reviewers can submit claims without signing out.
+  - Replaced hardcoded `#ffffff` input background with `var(--input-bg)` for clean dark-mode contrast.
+- **Evidence:**
+  - Verified live backend `GET /api/health` returns `200 OK` with CORS allowing `http://localhost:5173`.
+  - `npm --prefix frontend run format` & `lint` — passed.
+  - `npm --prefix frontend test` — passed (`10/10`).
+  - `npm --prefix frontend run build` — passed (`vite build` in 289 ms).
+- **Still untested:** Visual check of dark mode contrast in browser.
+- **Next action:** Review both modes and test claim submission live at `http://localhost:5173`.
+- **Related decisions:** `D01`, `D06`
+
 ## 2026-12-30 — Redesigned UI into editorial Verification Desk aesthetic
 - **Completed:**
   - Replaced generic dark SaaS/glass gradients with an authentic investigative-journalism broadsheet palette (warm archival newsprint `#f4f1ea`, ink `#171717`, forest `#1e3a2f`, crisp `1px` rules, zero neon/blur).

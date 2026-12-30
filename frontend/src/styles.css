@@ -3,6 +3,8 @@
   --paper: #f4f1ea;
   --paper-card: #fbfaf6;
   --paper-sunk: #ece8de;
+  --input-bg: #ffffff;
+  --input-border: #aba494;
   --ink: #171717;
   --ink-secondary: #333330;
   --ink-muted: #5c5b55;
@@ -22,9 +24,39 @@
   --pending: #1e3a5f;
   --pending-bg: #edf2f7;
   --pending-border: #1e3a5f;
+  --submit-fg: #faf8f4;
   --font-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
   --font-sans: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --paper: #141311;
+  --paper-card: #1c1a17;
+  --paper-sunk: #26231f;
+  --input-bg: #11100e;
+  --input-border: #554f45;
+  --ink: #f1ece2;
+  --ink-secondary: #d5cfc2;
+  --ink-muted: #a39c8e;
+  --rule: #3a362f;
+  --rule-strong: #e8e2d6;
+  --accent: #9ec5b4;
+  --accent-hover: #b8d8ca;
+  --verified: #86efac;
+  --verified-bg: #14241b;
+  --verified-border: #4ade80;
+  --uncertain: #fcd34d;
+  --uncertain-bg: #262012;
+  --uncertain-border: #eab308;
+  --false: #fda4af;
+  --false-bg: #29161a;
+  --false-border: #fb7185;
+  --pending: #93c5fd;
+  --pending-bg: #151e2b;
+  --pending-border: #60a5fa;
+  --submit-fg: #141311;
 }
 
 *,
@@ -363,9 +395,9 @@ textarea,
 select {
   width: 100%;
   padding: 0.68rem 0.8rem;
-  border: 1px solid #aba494;
+  border: 1px solid var(--input-border);
   border-radius: 2px;
-  background: #ffffff;
+  background: var(--input-bg);
   color: var(--ink);
   font: inherit;
   font-size: 0.94rem;
@@ -549,7 +581,7 @@ button[type='submit'] {
   font-weight: 600;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: #faf8f4;
+  color: var(--submit-fg);
   background: var(--ink);
   border: 1px solid var(--ink);
   box-shadow: 3px 3px 0 rgba(23, 23, 23, 0.22);
@@ -558,6 +590,7 @@ button[type='submit'] {
 button[type='submit']:hover:not(:disabled) {
   background: var(--accent);
   border-color: var(--accent);
+  color: var(--submit-fg);
 }
 
 button.vx-btn-ghost {
@@ -824,6 +857,36 @@ button:disabled {
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: var(--verified);
+}
+
+.vx-view-switch {
+  display: flex;
+  gap: 1.25rem;
+  margin-bottom: 1.5rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.vx-view-switch button {
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink-muted);
+  padding: 0.45rem 0 0.6rem;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.vx-view-switch button[aria-pressed='true'] {
+  color: var(--ink);
+  border-bottom-color: var(--ink);
+}
+
+.vx-view-switch button:hover:not(:disabled) {
+  background: transparent;
+  color: var(--ink);
 }
 
 @keyframes vx-blink {
