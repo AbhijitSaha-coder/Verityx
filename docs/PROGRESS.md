@@ -2,6 +2,20 @@
 
 Add the newest entry first. Keep planned work separate from completed work.
 
+## 2026-12-30 — Upgraded Verityx UI/UX (Obsidian glass intelligence theme)
+- **Completed:**
+  - Redesigned `frontend/src/styles.css` and `frontend/index.html` into a dark-first, translucent glass intelligence UI with radial ambient lighting, refined spacing, accessible keyboard focus outlines, and `prefers-reduced-motion` support.
+  - Added sticky `vx-topbar` with geometric shield/check SVG Verityx brand mark, live status indicator dot, and compact user pill in `frontend/src/App.jsx`.
+  - Upgraded `AuthForm.jsx` (hero copy + trust chips + segmented mode tabs), `ClaimSubmitForm.jsx` (dashed upload zone + elevated verdict cards + citation link chips), `HistoryView.jsx` (hover cards + pill feedback row + danger-hover delete), and `ReviewQueueView.jsx` (styled verdict filter + status pills).
+  - Kept all existing headings, labels, roles, and non-colour-only verdict text intact.
+- **Evidence:**
+  - `npm --prefix frontend run format` & `lint` — passed.
+  - `npm --prefix frontend test` — passed (`10/10`).
+  - `npm --prefix frontend run build` — passed (`vite build` in 309 ms, CSS bundle 11.51 kB).
+- **Still untested:** Visual manual check across mobile and desktop viewports in a live browser.
+- **Next action:** Start dev servers and preview the refreshed UI at `http://localhost:5173`.
+- **Related decisions:** `D01`, `D02`, `D06`
+
 ## 2026-12-30 — Implemented PostgreSQL full-text search claim matching (D08)
 - **Completed:**
   - Added migration `backend/db/migrations/004_claims_full_text_search.sql` with a stored `search_vector` (`to_tsvector('english', normalized_text)`) and `GIN` index on `claims`.

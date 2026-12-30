@@ -9,6 +9,25 @@ const API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL || 'http://localhost:4000';
 const TOKEN_STORAGE_KEY = 'verityx_session_token';
 
+function ShieldIcon() {
+  return (
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+      <path d="m9 12 2 2 4-4" />
+    </svg>
+  );
+}
+
 export default function App() {
   const [status, setStatus] = useState('checking');
   const [token, setToken] = useState(() =>
@@ -80,32 +99,53 @@ export default function App() {
     user?.role === 'reviewer_lead' || user?.role === 'fact_checker';
 
   return (
-    <main>
-      <h1>Verityx</h1>
-      <p>Backend status: {status}</p>
+    <main className="vx-shell">
+      <header className="vx-topbar">
+        <div className="vx-brand">
+          <div className="vx-logo">
+            <ShieldIcon />
+          </div>
+          <div className="vx-brand-text">
+            <h1>Verityx</h1>
+            <span className="vx-tag">Privacy-First</span>
+          </div>
+        </div>
+
+        <div className="vx-topbar-right">
+          <p className={`vx-status-pill is-${status}`}>
+            <span className="vx-dot" aria-hidden="true" />
+            <span>Backend status: {status}</span>
+          </p>
+
+          {user ? (
+            <div className="vx-user-bar">
+              <p>
+                Signed in as <strong>{user.username}</strong> ({user.role}).
+              </p>
+              <button
+                type="button"
+                className="vx-btn-ghost"
+                onClick={handleLogout}
+              >
+                Sign out
+              </button>
+            </div>
+          ) : null}
+        </div>
+      </header>
 
       {user ? (
-        <>
-          <section>
-            <p>
-              Signed in as <strong>{user.username}</strong> ({user.role}).
-            </p>
-            <button type="button" onClick={handleLogout}>
-              Sign out
-            </button>
-          </section>
-          {isReviewer ? (
-            <ReviewQueueView token={token} role={user.role} />
-          ) : (
-            <>
-              <ClaimSubmitForm
-                token={token}
-                onClaimSubmitted={() => setHistoryRefreshKey((k) => k + 1)}
-              />
-              <HistoryView key={historyRefreshKey} token={token} />
-            </>
-          )}
-        </>
+        isReviewer ? (
+          <ReviewQueueView token={token} role={user.role} />
+        ) : (
+          <>
+            <ClaimSubmitForm
+              token={token}
+              onClaimSubmitted={() => setHistoryRefreshKey((k) => k + 1)}
+            />
+            <HistoryView key={historyRefreshKey} token={token} />
+          </>
+        )
       ) : (
         <AuthForm onAuthenticated={handleAuthenticated} />
       )}

@@ -46,14 +46,16 @@ export default function ReviewQueueView({ token, role }) {
   }
 
   return (
-    <section aria-labelledby="review-heading">
+    <section className="vx-card" aria-labelledby="review-heading">
       <h2 id="review-heading">
         {isLead ? 'Anonymized domain review queue' : 'Assigned claims'}
       </h2>
-      <p>Submitting user identity is stripped from all review records.</p>
+      <p className="vx-subtitle">
+        Submitting user identity is stripped from all review records.
+      </p>
 
       {isLead ? (
-        <div>
+        <div className="vx-filter-bar">
           <label htmlFor="status-filter">Filter by verdict</label>
           <select
             id="status-filter"
@@ -78,29 +80,35 @@ export default function ReviewQueueView({ token, role }) {
         </div>
       ) : null}
 
-      {loading ? <p>Loading claims...</p> : null}
+      {loading ? <p className="vx-empty">Loading claims...</p> : null}
       {!loading && !error && items.length === 0 ? (
-        <p>No claims awaiting review.</p>
+        <p className="vx-empty">No claims awaiting review.</p>
       ) : null}
 
       {!loading && items.length > 0 ? (
-        <ul>
+        <ul className="vx-list">
           {items.map((item) => (
-            <li key={item.claimId}>
-              <p>
-                <strong>Verdict:</strong> {item.verdict} (
-                {item.assignmentStatus})
-              </p>
-              <p>{item.claimText}</p>
+            <li className="vx-item" key={item.claimId}>
+              <div className="vx-verdict-head">
+                <span className={`vx-verdict-badge is-${item.verdict}`}>
+                  <strong>Verdict:</strong> {item.verdict} (
+                  {item.assignmentStatus})
+                </span>
+                {isLead && item.indexed ? (
+                  <p className="vx-indexed-pill">Approved for index</p>
+                ) : null}
+              </div>
+              <p className="vx-claim-quote">{item.claimText}</p>
               {isLead && !item.indexed ? (
-                <button
-                  type="button"
-                  onClick={() => handleApprove(item.claimId)}
-                >
-                  Approve for index
-                </button>
+                <div className="vx-item-footer">
+                  <button
+                    type="button"
+                    onClick={() => handleApprove(item.claimId)}
+                  >
+                    Approve for index
+                  </button>
+                </div>
               ) : null}
-              {isLead && item.indexed ? <p>Approved for index</p> : null}
             </li>
           ))}
         </ul>

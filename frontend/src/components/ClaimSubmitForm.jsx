@@ -83,9 +83,9 @@ export default function ClaimSubmitForm({ token, onClaimSubmitted }) {
   }
 
   return (
-    <section aria-labelledby="verify-heading">
+    <section className="vx-card" aria-labelledby="verify-heading">
       <h2 id="verify-heading">Check a claim</h2>
-      <p>
+      <p className="vx-subtitle">
         Verityx checks already-verified claims first. If a new check is needed,
         your identity is stripped before verification.
       </p>
@@ -101,12 +101,12 @@ export default function ClaimSubmitForm({ token, onClaimSubmitted }) {
             onChange={(e) => setClaimText(e.target.value)}
             aria-invalid={Boolean(fieldError)}
             disabled={submitting}
-            placeholder="Paste a claim, headline, or link to check..."
+            placeholder="Paste a viral claim, headline, health tip, or link..."
           />
           {fieldError ? <p role="alert">Error: {fieldError}</p> : null}
         </div>
 
-        <div>
+        <div className="vx-file-drop">
           <label htmlFor="claim-attachment">
             Optional evidence image (PNG, JPEG, or WebP, max 5 MB)
           </label>
@@ -121,7 +121,9 @@ export default function ClaimSubmitForm({ token, onClaimSubmitted }) {
           {attachmentError ? (
             <p role="alert">Error: {attachmentError}</p>
           ) : null}
-          {attachmentFile ? <p>Attached: {attachmentFile.name}</p> : null}
+          {attachmentFile ? (
+            <p className="vx-file-name">Attached: {attachmentFile.name}</p>
+          ) : null}
         </div>
 
         {error && !fieldError ? <p role="alert">Error: {error}</p> : null}
@@ -132,26 +134,37 @@ export default function ClaimSubmitForm({ token, onClaimSubmitted }) {
       </form>
 
       {result?.claim ? (
-        <article aria-live="polite">
-          <h3>
-            Verdict:{' '}
-            {VERDICT_LABELS[result.claim.verdict] || result.claim.verdict}
-          </h3>
+        <article
+          className={`vx-verdict-card is-${result.claim.verdict}`}
+          aria-live="polite"
+        >
+          <div className="vx-verdict-head">
+            <h3>
+              Verdict:{' '}
+              {VERDICT_LABELS[result.claim.verdict] || result.claim.verdict}
+            </h3>
+            <span className={`vx-verdict-badge is-${result.claim.verdict}`}>
+              {VERDICT_LABELS[result.claim.verdict] || result.claim.verdict}
+            </span>
+          </div>
           {result.cacheHit ? (
-            <p>
+            <p className="vx-cache-note">
               {result.matchType === 'full_text'
                 ? 'Matched a similar already-checked claim (no new external check).'
                 : 'Matched an already-checked claim (no new external check).'}
             </p>
           ) : null}
-          <p>{result.claim.claimText}</p>
-          {result.claim.summary ? <p>{result.claim.summary}</p> : null}
+          <p className="vx-claim-quote">{result.claim.claimText}</p>
+          {result.claim.summary ? (
+            <p className="vx-summary">{result.claim.summary}</p>
+          ) : null}
           {result.claim.citations && result.claim.citations.length > 0 ? (
-            <ul>
+            <ul className="vx-citations">
               {result.claim.citations.map((citation) => (
                 <li key={citation.citationId || citation.url}>
                   <a href={citation.url} target="_blank" rel="noreferrer">
-                    {citation.title}
+                    <span>{citation.title}</span>
+                    <span aria-hidden="true">↗</span>
                   </a>
                 </li>
               ))}

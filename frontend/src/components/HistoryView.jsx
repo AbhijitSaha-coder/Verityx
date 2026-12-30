@@ -59,9 +59,9 @@ export default function HistoryView({ token }) {
   }
 
   return (
-    <section aria-labelledby="history-heading">
+    <section className="vx-card" aria-labelledby="history-heading">
       <h2 id="history-heading">Your private verification history</h2>
-      <p>
+      <p className="vx-subtitle">
         Only you can see this list. Deleting an entry removes it from your
         history immediately without deleting anonymized, approved claims.
       </p>
@@ -75,66 +75,79 @@ export default function HistoryView({ token }) {
         </div>
       ) : null}
 
-      {loading ? <p>Loading your history...</p> : null}
+      {loading ? <p className="vx-empty">Loading your history...</p> : null}
 
       {!loading && !error && items.length === 0 ? (
-        <p>No saved checks yet.</p>
+        <p className="vx-empty">No saved checks yet.</p>
       ) : null}
 
       {!loading && items.length > 0 ? (
-        <ul>
+        <ul className="vx-list">
           {items.map((item) => (
-            <li key={item.submissionId}>
-              <p>
-                <strong>Verdict:</strong>{' '}
-                {VERDICT_LABELS[item.verdict] || item.verdict}
-              </p>
-              <p>{item.claimText}</p>
-              {item.summary ? <p>{item.summary}</p> : null}
+            <li className="vx-item" key={item.submissionId}>
+              <div className="vx-verdict-head">
+                <span className={`vx-verdict-badge is-${item.verdict}`}>
+                  <strong>Verdict:</strong>{' '}
+                  {VERDICT_LABELS[item.verdict] || item.verdict}
+                </span>
+              </div>
+              <p className="vx-claim-quote">{item.claimText}</p>
+              {item.summary ? (
+                <p className="vx-summary">{item.summary}</p>
+              ) : null}
               {item.citations && item.citations.length > 0 ? (
-                <ul>
+                <ul className="vx-citations">
                   {item.citations.map((citation) => (
                     <li key={citation.citationId || citation.url}>
                       <a href={citation.url} target="_blank" rel="noreferrer">
-                        {citation.title}
+                        <span>{citation.title}</span>
+                        <span aria-hidden="true">↗</span>
                       </a>
                     </li>
                   ))}
                 </ul>
               ) : null}
-              <div aria-label="Anonymous feedback">
-                {feedbackSent[item.claimId] ? (
-                  <span>Feedback recorded ({feedbackSent[item.claimId]}).</span>
-                ) : (
-                  <>
-                    <button
-                      type="button"
-                      onClick={() => handleFeedback(item.claimId, 'helpful')}
-                    >
-                      Helpful
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleFeedback(item.claimId, 'unclear')}
-                    >
-                      Unclear
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleFeedback(item.claimId, 'disputed')}
-                    >
-                      Dispute
-                    </button>
-                  </>
-                )}
+              <div className="vx-item-footer">
+                <div
+                  className="vx-feedback-row"
+                  aria-label="Anonymous feedback"
+                >
+                  {feedbackSent[item.claimId] ? (
+                    <span className="vx-feedback-done">
+                      Feedback recorded ({feedbackSent[item.claimId]}).
+                    </span>
+                  ) : (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => handleFeedback(item.claimId, 'helpful')}
+                      >
+                        Helpful
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleFeedback(item.claimId, 'unclear')}
+                      >
+                        Unclear
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleFeedback(item.claimId, 'disputed')}
+                      >
+                        Dispute
+                      </button>
+                    </>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  className="vx-btn-danger"
+                  onClick={() => handleDelete(item.submissionId)}
+                  disabled={deletingId === item.submissionId}
+                >
+                  {deletingId === item.submissionId ? 'Deleting...' : 'Delete'}
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={() => handleDelete(item.submissionId)}
-                disabled={deletingId === item.submissionId}
-              >
-                {deletingId === item.submissionId ? 'Deleting...' : 'Delete'}
-              </button>
             </li>
           ))}
         </ul>
