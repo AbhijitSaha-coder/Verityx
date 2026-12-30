@@ -2,6 +2,20 @@
 
 Add the newest entry first. Keep planned work separate from completed work.
 
+## 2026-12-30 — Polished UI/UX v2 (2-column workspace, pipeline indicator, stats & source tiers)
+- **Completed:**
+  - Added Plus Jakarta Sans + JetBrains Mono typography and architectural dot-grid background in `frontend/index.html` and `frontend/src/styles.css`.
+  - Upgraded signed-in End User layout in `frontend/src/App.jsx` to a responsive 2-column workspace (`ClaimSubmitForm` + `HistoryView`, collapsing smoothly below 860 px).
+  - Added one-click sample claim chips, live character counter (`0/1000`), and animated 3-step privacy pipeline indicator (`1. Strip identity` → `2. Check index & sources` → `3. Build verdict`) in `ClaimSubmitForm.jsx`.
+  - Added compact verdict summary stats strips in `HistoryView.jsx` and `ReviewQueueView.jsx`, readable timestamps on history entries, and citation source-tier labels (`Medical authority`, `Peer-reviewed paper`, `Encyclopedia`).
+- **Evidence:**
+  - `npm --prefix frontend run format` & `lint` — passed.
+  - `npm --prefix frontend test` — passed (`10/10`).
+  - `npm --prefix frontend run build` — passed (`vite build` in 309 ms).
+- **Still untested:** Visual check of the new 2-column layout in mobile and desktop browser windows.
+- **Next action:** Review live at `http://localhost:5173`; add Assign & Resolve forms in `ReviewQueueView.jsx` when ready.
+- **Related decisions:** `D01`, `D02`, `D06`
+
 ## 2026-12-30 — Upgraded Verityx UI/UX (Obsidian glass intelligence theme)
 - **Completed:**
   - Redesigned `frontend/src/styles.css` and `frontend/index.html` into a dark-first, translucent glass intelligence UI with radial ambient lighting, refined spacing, accessible keyboard focus outlines, and `prefers-reduced-motion` support.

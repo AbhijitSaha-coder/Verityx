@@ -12,8 +12,8 @@ const TOKEN_STORAGE_KEY = 'verityx_session_token';
 function ShieldIcon() {
   return (
     <svg
-      width="20"
-      height="20"
+      width="21"
+      height="21"
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
@@ -138,13 +138,13 @@ export default function App() {
         isReviewer ? (
           <ReviewQueueView token={token} role={user.role} />
         ) : (
-          <>
+          <div className="vx-workspace">
             <ClaimSubmitForm
               token={token}
               onClaimSubmitted={() => setHistoryRefreshKey((k) => k + 1)}
             />
             <HistoryView key={historyRefreshKey} token={token} />
-          </>
+          </div>
         )
       ) : (
         <AuthForm onAuthenticated={handleAuthenticated} />

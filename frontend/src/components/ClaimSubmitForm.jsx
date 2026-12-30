@@ -8,8 +8,22 @@ const VERDICT_LABELS = {
   pending: 'Pending',
 };
 
+const SOURCE_TIER_LABELS = {
+  medical_authority: 'Medical authority',
+  public_health_authority: 'Public health authority',
+  peer_reviewed_literature: 'Peer-reviewed paper',
+  encyclopedia: 'Encyclopedia',
+};
+
+const SAMPLE_CLAIMS = [
+  'Garlic soup cures indigestion overnight',
+  'Handwashing reduces the spread of infection',
+  'Vitamin C cures the common cold',
+];
+
 const ALLOWED_IMAGE_TYPES = new Set(['image/png', 'image/jpeg', 'image/webp']);
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+const MAX_CLAIM_LENGTH = 1000;
 
 function createRequestId() {
   if (typeof crypto !== 'undefined' && crypto.randomUUID) {
@@ -84,7 +98,10 @@ export default function ClaimSubmitForm({ token, onClaimSubmitted }) {
 
   return (
     <section className="vx-card" aria-labelledby="verify-heading">
-      <h2 id="verify-heading">Check a claim</h2>
+      <div className="vx-card-head">
+        <h2 id="verify-heading">Check a claim</h2>
+        <span className="vx-card-badge">Zero ID sent</span>
+      </div>
       <p className="vx-subtitle">
         Verityx checks already-verified claims first. If a new check is needed,
         your identity is stripped before verification.
@@ -92,17 +109,41 @@ export default function ClaimSubmitForm({ token, onClaimSubmitted }) {
 
       <form onSubmit={handleSubmit} noValidate>
         <div>
-          <label htmlFor="claim-text">Claim or link</label>
+          <div className="vx-label-row">
+            <label htmlFor="claim-text">Claim or link</label>
+            <span className="vx-char-count">
+              {claimText.length}/{MAX_CLAIM_LENGTH}
+            </span>
+          </div>
           <textarea
             id="claim-text"
             name="claimText"
             rows={3}
+            maxLength={MAX_CLAIM_LENGTH}
             value={claimText}
             onChange={(e) => setClaimText(e.target.value)}
             aria-invalid={Boolean(fieldError)}
             disabled={submitting}
             placeholder="Paste a viral claim, headline, health tip, or link..."
           />
+          <div className="vx-samples" aria-label="Sample claims">
+            <span className="vx-samples-label">Try:</span>
+            {SAMPLE_CLAIMS.map((sample) => (
+              <button
+                key={sample}
+                type="button"
+                className="vx-sample-chip"
+                onClick={() => {
+                  setClaimText(sample);
+                  setFieldError('');
+                  setError('');
+                }}
+                disabled={submitting}
+              >
+                {sample}
+              </button>
+            ))}
+          </div>
           {fieldError ? <p role="alert">Error: {fieldError}</p> : null}
         </div>
 
@@ -125,6 +166,14 @@ export default function ClaimSubmitForm({ token, onClaimSubmitted }) {
             <p className="vx-file-name">Attached: {attachmentFile.name}</p>
           ) : null}
         </div>
+
+        {submitting ? (
+          <div className="vx-pipeline" aria-live="polite">
+            <span className="vx-pipe-step">1. Strip identity</span>
+            <span className="vx-pipe-step">2. Check index &amp; sources</span>
+            <span className="vx-pipe-step">3. Build verdict</span>
+          </div>
+        ) : null}
 
         {error && !fieldError ? <p role="alert">Error: {error}</p> : null}
 
@@ -163,7 +212,15 @@ export default function ClaimSubmitForm({ token, onClaimSubmitted }) {
               {result.claim.citations.map((citation) => (
                 <li key={citation.citationId || citation.url}>
                   <a href={citation.url} target="_blank" rel="noreferrer">
-                    <span>{citation.title}</span>
+                    <span className="vx-citation-main">
+                      <span>{citation.title}</span>
+                      {citation.sourceTier ? (
+                        <span className="vx-citation-tier">
+                          {SOURCE_TIER_LABELS[citation.sourceTier] ||
+                            citation.sourceTier}
+                        </span>
+                      ) : null}
+                    </span>
                     <span aria-hidden="true">↗</span>
                   </a>
                 </li>

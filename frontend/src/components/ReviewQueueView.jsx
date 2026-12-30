@@ -45,14 +45,42 @@ export default function ReviewQueueView({ token, role }) {
     }
   }
 
+  const uncertainCount = items.filter((i) => i.verdict === 'uncertain').length;
+  const indexedCount = items.filter((i) => i.indexed).length;
+  const falseCount = items.filter((i) => i.verdict === 'false').length;
+
   return (
     <section className="vx-card" aria-labelledby="review-heading">
-      <h2 id="review-heading">
-        {isLead ? 'Anonymized domain review queue' : 'Assigned claims'}
-      </h2>
+      <div className="vx-card-head">
+        <h2 id="review-heading">
+          {isLead ? 'Anonymized domain review queue' : 'Assigned claims'}
+        </h2>
+        <span className="vx-card-badge">Anonymized</span>
+      </div>
       <p className="vx-subtitle">
         Submitting user identity is stripped from all review records.
       </p>
+
+      {!loading && items.length > 0 ? (
+        <div className="vx-stats" aria-label="Queue summary">
+          <div className="vx-stat">
+            <span className="vx-stat-label">Total</span>
+            <span className="vx-stat-value">{items.length}</span>
+          </div>
+          <div className="vx-stat is-uncertain">
+            <span className="vx-stat-label">Uncertain</span>
+            <span className="vx-stat-value">{uncertainCount}</span>
+          </div>
+          <div className="vx-stat is-false">
+            <span className="vx-stat-label">False</span>
+            <span className="vx-stat-value">{falseCount}</span>
+          </div>
+          <div className="vx-stat is-verified">
+            <span className="vx-stat-label">Indexed</span>
+            <span className="vx-stat-value">{indexedCount}</span>
+          </div>
+        </div>
+      ) : null}
 
       {isLead ? (
         <div className="vx-filter-bar">
